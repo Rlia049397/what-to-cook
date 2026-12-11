@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>今天吃什么 · 青年灶台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="brand" id="brandBtn" type="button">
+          <span class="brand-icon">🍳</span>
+          <span class="brand-text">
+            <strong>今天吃什么</strong>
+            <small>青年一人食 · 每日新菜谱</small>
+          </span>
+        </button>
+
+        <nav class="desktop-nav" aria-label="主导航">
+          <button class="nav-tab active" data-view="discover" type="button">发现菜谱</button>
+          <button class="nav-tab" data-view="blindbox" type="button">今天盲盒</button>
+          <button class="nav-tab" data-view="publish" type="button">发布菜谱</button>
+          <button class="nav-tab" data-view="mine" type="button">我的厨房</button>
+        </nav>
+
+        <div class="user-area">
+          <button class="user-pill" id="authTriggerBtn" type="button">
+            <span class="avatar-dot" id="headerAvatar">👋</span>
+            <span id="headerUserLabel">登录 / 切换账号</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- View: Discover -->
+      <section class="view active" id="view-discover">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="hero-tag" id="heroBadge">每日做饭灵感</span>
+            <h1 id="heroTitle">不知道今天吃什么？先刷一波好做的菜</h1>
+            <p id="heroSubtitle">覆盖中餐、日韩餐、法餐、意餐与东南亚菜，按你手边有的微波炉、烤箱或平底锅精准筛选。</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="refreshFeedBtn" type="button">✨ 换一批新菜谱</button>
+            <button class="btn btn-secondary" id="quickRandomBtn" type="button">🎲 帮我随机选一道</button>
+          </div>
+        </div>
+
+        <div class="filter-panel">
+          <div class="search-row">
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="搜菜名、地区或食材（如：鸡腿、番茄、芝士、川菜）"
+              autocomplete="off"
+            />
+            <button class="btn btn-ghost clear-filter-btn" id="resetFilterBtn" type="button">重置</button>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">烹饪方式（手边厨具）</div>
+            <div class="chip-scroll" id="methodFilterRow"></div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">国家 / 大类菜系</div>
+            <div class="chip-scroll" id="countryFilterRow"></div>
+          </div>
+
+          <div class="filter-group" id="regionFilterGroup">
+            <div class="filter-label">细分地区菜系</div>
+            <div class="chip-scroll" id="regionFilterRow"></div>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <span id="resultsSummary">正在加载菜谱...</span>
+          <span class="fresh-hint" id="freshSummary"></span>
+        </div>
+
+        <div class="recipe-grid" id="recipeGrid"></div>
+      </section>
+
+      <!-- View: Blind Box -->
+      <section class="view" id="view-blindbox">
+        <div class="blindbox-card">
+          <span class="hero-tag">选择困难症救星</span>
+          <h2>今天盲盒 · 抽一道马上开做</h2>
+          <p class="muted-text">选好你手边想用的厨具或偏好的菜系，剩下的交给缘分。</p>
+
+          <div class="blindbox-controls">
+            <label class="field">
+              <span>想用什么做</span>
+              <select id="blindMethodSelect">
+                <option value="全部">不限厨具（微波炉/烤箱/平底锅）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>想吃哪国菜系</span>
+              <select id="blindCountrySelect">
+                <option value="全部">不限菜系（全球风味）</option>
+              </select>
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-lg" id="drawBlindboxBtn" type="button">🎰 抽取今日菜谱</button>
+
+          <div class="blindbox-result hidden" id="blindboxResult"></div>
+        </div>
+      </section>
+
+      <!-- View: Publish -->
+      <section class="view" id="view-publish">
+        <div class="form-card">
+          <div class="section-head">
+            <div>
+              <h2>发布我的拿手菜谱</h2>
+              <p class="muted-text">把你经常做的一人食或宿舍快手菜分享给大家，还能收获别人的味道与难度评分。</p>
+            </div>
+            <div class="publish-auth-hint" id="publishAuthBanner"></div>
+          </div>
+
+          <form id="publishForm" novalidate>
+            <div class="form-grid">
+              <label class="field field-span-2">
+                <span>菜谱名称 *</span>
+                <input type="text" id="pubTitle" placeholder="例如：微波炉芝士番茄肥牛饭" maxlength="40" required />
+              </label>
+
+              <div class="field">
+                <span>菜谱图标</span>
+                <div class="emoji-picker" id="emojiPicker">
+                  <button type="button" class="emoji-opt active" data-emoji="🍳">🍳</button>
+                  <button type="button" class="emoji-opt" data-emoji="🍲">🍲</button>
+                  <button type="button" class="emoji-opt" data-emoji="🍜">🍜</button>
+                  <button type="button" class="emoji-opt" data-emoji="🍗">🍗</button>
+                  <button type="button" class="emoji-opt" data-emoji="🦐">🦐</button>
+                  <button type="button" class="emoji-opt" data-emoji="🥩">🥩</button>
+                  <button type="button" class="emoji-opt" data-emoji="🧀">🧀</button>
+                  <button type="button" class="emoji-opt" data-emoji="🥗">🥗</button>
+                </div>
+              </div>
+
+              <label class="field">
+                <span>烹饪方式 *</span>
+                <div class="method-radio-group" id="pubMethodGroup">
+                  <label class="radio-pill"><input type="radio" name="pubMethod" value="平底锅" checked /><span>🍳 平底锅</span></label>
+                  <label class="radio-pill"><input type="radio" name="pubMethod" value="微波炉" /><span>📦 微波炉</span></label>
+                  <label class="radio-pill"><input type="radio" name="pubMethod" value="烤箱" /><span>🔥 烤箱</span></label>
+                </div>
+              </label>
+
+              <label class="field">
+                <span>国家 / 大类菜系 *</span>
+                <select id="pubCountry" required></select>
+              </label>
+
+              <label class="field">
+                <span>细分地区菜系 *</span>
+                <select id="pubRegionSelect"></select>
+              </label>
+
+              <label class="field hidden" id="pubCustomRegionWrap">
+                <span>输入新地区菜系名称 *</span>
+                <input type="text" id="pubCustomRegion" placeholder="例如：湘菜 / 普罗旺斯菜" maxlength="16" />
+              </label>
+
+              <label class="field">
+                <span>预计总时间（分钟）*</span>
+                <input type="number" id="pubCookTime" min="1" max="300" value="15" required />
+              </label>
+
+              <label class="field">
+                <span>默认份数</span>
+                <input type="number" id="pubServings" min="1" max="10" value="1" required />
+              </label>
+
+              <label class="field field-span-2">
+                <span>一句话推荐</span>
+                <input type="text" id="pubSummary" placeholder="比如：零油烟10分钟搞定，酱汁拌米饭超香" maxlength="80" />
+              </label>
+            </div>
+
+            <div class="dynamic-section">
+              <div class="dynamic-head">
+                <h3>所需食材及数量 *</h3>
+                <button class="btn btn-secondary btn-sm" id="addIngredientBtn" type="button">+ 添加食材</button>
+              </div>
+              <div id="ingredientRows" class="dynamic-rows"></div>
+            </div>
+
+            <div class="dynamic-section">
+              <div class="dynamic-head">
+                <h3>烹饪步骤 *</h3>
+                <button class="btn btn-secondary btn-sm" id="addStepBtn" type="button">+ 添加步骤</button>
+              </div>
+              <div id="stepRows" class="dynamic-rows"></div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary btn-lg" type="submit">🚀 发布菜谱</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- View: Mine -->
+      <section class="view" id="view-mine">
+        <div class="mine-card" id="mineCard"></div>
+        <div class="results-bar">
+          <h3>我发布的菜谱</h3>
+        </div>
+        <div class="recipe-grid" id="myRecipesGrid"></div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="手机底部导航">
+      <button class="mobile-tab active" data-view="discover" type="button">
+        <span>🍽️</span>
+        <small>发现</small>
+      </button>
+      <button class="mobile-tab" data-view="blindbox" type="button">
+        <span>🎲</span>
+        <small>盲盒</small>
+      </button>
+      <button class="mobile-tab" data-view="publish" type="button">
+        <span>✍️</span>
+        <small>发布</small>
+      </button>
+      <button class="mobile-tab" data-view="mine" type="button">
+        <span>👤</span>
+        <small>我的</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Recipe Detail Modal / Sheet -->
+  <div class="modal-backdrop hidden" id="recipeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <button class="modal-close" id="closeRecipeModal" type="button" aria-label="关闭详情">✕</button>
+      <div id="recipeModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal-backdrop hidden" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-sheet modal-sheet-sm">
+      <button class="modal-close" id="closeLoginModal" type="button" aria-label="关闭登录窗口">✕</button>
+      <div class="login-box">
+        <span class="hero-tag">一键登录 · 无需密码</span>
+        <h2 id="loginModalTitle">登录你的青年灶台</h2>
+        <p class="muted-text">每次登录或切换账号，都会优先为你刷出还没看过的菜谱；还能发布自己的菜谱和互相评分。</p>
+
+        <form id="loginForm" class="login-form">
+          <input
+            type="text"
+            id="loginUsernameInput"
+            placeholder="输入你的昵称（新昵称自动注册）"
+            maxlength="20"
+            required
+          />
+          <button class="btn btn-primary btn-lg" type="submit">进入厨房并刷新菜谱</button>
+        </form>
+
+        <div class="demo-accounts">
+          <div class="filter-label">或点选已有账号体验“登录刷新新菜谱”：</div>
+          <div class="chip-scroll" id="demoUsersRow"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
